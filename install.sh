@@ -38,8 +38,9 @@ case "$PM" in
   pacman)
     $SUDO pacman -Sy --noconfirm
     pm_install(){ $SUDO pacman -S --noconfirm --needed "$1"; }
-    # seclists + netexec are AUR on Arch: handled separately below
-    SYS=(nmap feroxbuster nikto libpcap go jq git)
+    # Official repo only. feroxbuster, nikto, seclists and netexec are AUR on Arch
+    # and are handled via an AUR helper (or pipx, for netexec) further below.
+    SYS=(nmap libpcap go jq git)
     ;;
   brew)
     pm_install(){ brew install "$1"; }
@@ -102,10 +103,25 @@ if ! command -v nxc >/dev/null 2>&1; then
   fi
 fi
 
-# --------------------------------------------------------------------------- seclists on Arch
-if [[ "$PM" == "pacman" ]] && [[ ! -d /usr/share/seclists ]]; then
-  echo "[*] SecLists is in the AUR on Arch: install with your AUR helper, e.g.:  yay -S seclists"
-  echo "    (or set FEROX_WORDLIST to any wordlist you have)"
+# --------------------------------------------------------------------------- AUR packages (Arch)
+# feroxbuster, nikto and seclists are not in Arch's official repos. Install them with
+# an AUR helper (yay or paru). feroxbuster-bin is prebuilt, so no Rust toolchain needed.
+if [[ "$PM" == "pacman" ]]; then
+  AUR=""
+  for h in yay paru; do command -v "$h" >/dev/null 2>&1 && { AUR="$h"; break; }; done
+  AUR_PKGS=(feroxbuster-bin nikto seclists)
+  if [[ -z "$AUR" ]]; then
+    echo "[!] No AUR helper (yay/paru) found. feroxbuster, nikto and SecLists are AUR-only on Arch."
+    echo "    Install a helper, then run:  yay -S ${AUR_PKGS[*]}"
+  elif [[ $EUID -eq 0 ]]; then
+    echo "[!] An AUR helper cannot build as root. Re-run install.sh as a normal user with sudo rights"
+    echo "    to get: ${AUR_PKGS[*]}  (or run:  $AUR -S ${AUR_PKGS[*]})"
+  else
+    echo "[*] Installing AUR packages via $AUR: ${AUR_PKGS[*]}"
+    for p in "${AUR_PKGS[@]}"; do
+      "$AUR" -S --noconfirm --needed "$p" || echo "    [!] AUR install of '$p' failed (build it manually if needed)"
+    done
+  fi
 fi
 
 # --------------------------------------------------------------------------- templates

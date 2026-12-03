@@ -52,7 +52,10 @@ on some distros.
 Notes:
 
 * Windows is not supported. Install the tools by hand, or run under WSL (apt path).
-* On Arch, SecLists and netexec are in the AUR; the installer points you at them.
+* On Arch, feroxbuster, nikto, and SecLists are AUR-only. The installer uses an AUR
+  helper (`yay` or `paru`) to install `feroxbuster-bin`, `nikto`, and `seclists`; if no
+  helper is present it prints the command to run. Install a helper first if you do not
+  have one. (netexec is handled via pipx, see below.)
 * `netexec` (for `--internal`) falls back to `pipx install netexec` when the package
   manager does not carry it.
 * The feroxbuster wordlist is auto-detected across `/opt/wordlists/SecLists`,
