@@ -8,6 +8,17 @@ an LLM-friendly digest, and a diff against the previous run.
 The goal is coverage of the obvious stuff (default creds, exposed panels, known-CVE
 apps, exposed files, weak TLS) without the feed-sync tax of a traditional scanner.
 
+## Example report
+
+The self-contained HTML report. Findings are filterable and sortable, each one
+expands to show description, CVEs, references, remediation, and raw evidence, and new
+findings since the last run are flagged. The data below is fabricated on RFC 5737
+documentation ranges.
+
+![no-nessy findings table](docs/report-findings.png)
+
+![no-nessy inventory tables](docs/report-inventory.png)
+
 ## What it does
 
 Each stage feeds the next. Discovery and enumeration tools find and fingerprint the
