@@ -1,0 +1,7 @@
+# Scan output and inputs (may contain sensitive engagement data)
+runs/
+targets.txt
+
+# Python
+__pycache__/
+*.pyc
